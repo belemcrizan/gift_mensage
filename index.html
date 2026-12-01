@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c2d9f0">
+  <meta name="description" content="Uma carta guardada num céu de aquarela. Abra o envelope e descubra o que floresce lá dentro.">
+  <title>Correio do Céu — Uma carta para você</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/selo.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <noscript><style>
+    .page[data-state="closed"] .keepsake { display: flex; }
+    .invitation { display: none; }
+  </style></noscript>
+  <script src="./carta.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="mail" viewBox="0 0 24 24">
+        <rect x="2.7" y="5.1" width="18.6" height="14" rx="2"/>
+        <path d="m3.5 6.7 7.2 5.5q1.3 1 2.6 0l7.2-5.5M3.8 17.2l5.3-4.6m11.1 4.6-5.3-4.6"/>
+      </symbol>
+      <symbol id="speaker" viewBox="0 0 24 24">
+        <path d="M10.8 5.2 6.5 9H3.8v6h2.7l4.3 3.8zM14.4 8.8a4.2 4.2 0 0 1 0 6.4m3-9.5a8.1 8.1 0 0 1 0 12.6"/>
+      </symbol>
+      <symbol id="muted" viewBox="0 0 24 24">
+        <path d="M10.8 5.2 6.5 9H3.8v6h2.7l4.3 3.8zM15 9l5.4 6m0-6L15 15"/>
+      </symbol>
+      <symbol id="music" viewBox="0 0 24 24">
+        <path d="M9.2 16.8V5.7l10-2v11.1M9.3 8.7l9.9-2"/>
+        <ellipse cx="6.4" cy="17.7" rx="2.9" ry="2.3" transform="rotate(-15 6.4 17.7)"/>
+        <ellipse cx="16.5" cy="15.9" rx="2.9" ry="2.3" transform="rotate(-15 16.5 15.9)"/>
+      </symbol>
+      <symbol id="heart" viewBox="0 0 24 24">
+        <path d="M12 20S2.6 14.1 2.4 8.9C2.1 3.3 9 2.6 11.8 7.4c2.8-5.2 9.7-4.9 9.7.9C21.4 13 15.8 17.6 12 20Z"/>
+      </symbol>
+      <symbol id="rewind" viewBox="0 0 24 24">
+        <path d="M4.4 10a7.8 7.8 0 1 1 .7 6.2M4.6 4.8v5.8h5.8"/>
+      </symbol>
+      <symbol id="brand-mark" viewBox="0 0 62 44">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="rotate(-9 19 22)" stroke-width="1.55">
+            <path fill="#eef1eb" fill-opacity=".74" d="M3 4.4q2 2.3 4.3 0 2.3 2.3 4.6 0 2.3 2.3 4.6 0 2.3 2.3 4.6 0 2.3 2.3 4.6 0 2.3 2.3 4.6 0 2.3 2.3 4.4 0v3q-2.3 2.1 0 4.3-2.3 2.1 0 4.3-2.3 2.1 0 4.3-2.3 2.1 0 4.3-2.3 2.1 0 4.3-2.3 2.1 0 4.3v3q-2.2-2.2-4.5 0-2.3-2.2-4.6 0-2.3-2.2-4.6 0-2.3-2.2-4.6 0-2.3-2.2-4.6 0-2.3-2.2-4.6 0-2.2-2.2-4.2 0v-3q2.2-2.2 0-4.4 2.2-2.2 0-4.4 2.2-2.2 0-4.4 2.2-2.2 0-4.4 2.2-2.2 0-4.4 2.2-2.2 0-4.4z"/>
+            <rect x="7.3" y="9.5" width="22.9" height="22.2" rx=".9" stroke-width=".8"/>
+            <path d="M18.8 26.3s-7-4.7-7-8.5c0-3.6 4.8-4.3 7-1.1 2.3-3.6 7.3-2.4 7.1 1.1-.1 3.2-4.8 6.8-7.1 8.5z" fill="#b77585" stroke="#995e77" stroke-width="1"/>
+          </g>
+          <g stroke-width="1.35"><path d="M31 15c8.2-5.2 12.5 4.2 21.7-.6 2-1.1 3.8-1.6 6.2-1.3M31 20.1c8.2-5.2 12.5 4.2 21.7-.6 2-1.1 3.8-1.6 6.2-1.3M32 25.2c8.2-5.2 12.5 4.2 21.7-.6 2-1.1 3.8-1.6 6.2-1.3"/></g>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <picture class="scenery" aria-hidden="true">
+    <source media="(max-aspect-ratio: 4/5)" srcset="./assets/ceu-vertical.webp">
+    <img src="./assets/ceu.webp" alt="" decoding="async" fetchpriority="high">
+  </picture>
+
+  <div class="page" data-state="closed">
+    <header class="masthead">
+      <div class="wordmark"><svg aria-hidden="true" viewBox="0 0 62 44"><use href="#brand-mark"/></svg><span>Correio do Céu</span></div>
+      <button class="sound-control" id="sound-control" type="button" aria-pressed="true" hidden>
+        <svg class="icon" aria-hidden="true"><use id="sound-icon" href="#speaker"/></svg>
+        <span id="sound-label">Som ao abrir</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <section class="invitation" id="invitation" aria-labelledby="invitation-title">
+        <div class="invitation-copy">
+          <div class="greeting"><span>Meu bem,</span></div>
+          <h1 id="invitation-title">Uma carta <em>para você.</em></h1>
+          <p>Guardei um pedacinho do meu coração neste envelope.</p>
+        </div>
+        <div class="envelope-stage">
+          <svg class="twinkles" viewBox="0 0 68 61" fill="none" aria-hidden="true">
+            <path d="M21 12q1.4 10.7 9.8 11.6Q22 25.4 21 36.5q-1.6-10.8-10-12.5Q19.4 22.8 21 12Z" fill="#f3dfa3" stroke="#978659" stroke-width="1.4"/>
+            <path d="M45.5 1.5q.9 6.2 5.7 7.5-4.9.8-5.7 7.9-.8-7-5.7-7.9 4.8-1 5.7-7.5Z" stroke="#61758d" stroke-width="1.3"/>
+            <path d="M44 41.8q.8 5 4.8 5.9-4 .8-4.8 6-.7-5.1-4.8-6 4.2-1 4.8-5.9Z" fill="#f7e8bd" stroke="#a69772"/>
+          </svg>
+          <button class="envelope" id="envelope" type="button" aria-label="Abrir o envelope pelo lacre" aria-controls="letter">
+            <span class="envelope-model" aria-hidden="true">
+              <span class="envelope-liner"></span>
+              <span class="letter-slip"><svg class="icon"><use href="#heart"/></svg></span>
+              <span class="envelope-pocket"></span>
+              <span class="envelope-lid"><span class="lid-face"></span><span class="lid-back"></span></span>
+              <img class="closed-face" src="./assets/envelope.webp" width="920" height="575" alt="" fetchpriority="high" draggable="false">
+            </span>
+          </button>
+          <div class="seal-hint" aria-hidden="true">
+            <svg viewBox="0 0 112 49" fill="none"><path d="M102 3C104 23 83 31 67 24c-13-7-5-19 6-14 15 7-10 36-60 24m0 0 7-4m-7 4 5.2 5.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>toque no lacre</span>
+          </div>
+          <svg class="little-heart" viewBox="0 0 36 38" aria-hidden="true">
+            <path d="M16.5 32s-13-11-10-18c2-4.3 7.8-3.8 10.4 1.7 3.6-7.7 12.7-6.1 12 .7-.5 5.8-8.3 12.3-12.4 15.6Z" fill="#df9cab" fill-opacity=".67" stroke="#a9657d" stroke-width="1.7"/>
+            <path d="m27 4 2-2m1 6 4-1" stroke="#ae7d8b" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <button class="open-button" id="open-letter" type="button" aria-controls="letter">
+          <svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Abrir a carta
+        </button>
+      </section>
+
+      <section class="keepsake" id="letter" tabindex="-1" aria-labelledby="letter-title">
+        <article class="paper">
+          <img class="perched-fairy" src="./assets/fada.webp" width="260" height="300" alt="">
+          <img class="pressed-flower" src="./assets/cosmos.webp" width="115" height="144" alt="">
+          <div class="paper-copy">
+            <div class="letter-greeting">Meu bem,</div>
+            <p>Gosto de imaginar nós dois à mesa, você me mostrando um desenho que ainda nem terminou. Eu puxo a cadeira um pouco mais pra perto. Quando a gente percebe, o café já esfriou e eu ainda quero ouvir o resto.</p>
+            <p>É assim que eu quero estar na sua vida. Quero saber o que fez seus olhos brilharem hoje, guardar o seu lugar ao meu lado e ser a pessoa com quem você pode dividir até o silêncio.</p>
+            <h2 id="letter-title">Quero amar <em>você!</em></h2>
+            <p class="signature">Com carinho,<br><span>Crizan</span><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></p>
+          </div>
+        </article>
+        <button type="button" id="close-letter" class="return-button" hidden><svg class="icon" aria-hidden="true"><use href="#rewind"/></svg>Voltar ao envelope</button>
+      </section>
+      <div id="flight" class="flight" aria-hidden="true"></div>
+    </main>
+
+    <footer class="music-credit">
+      <svg class="icon" aria-hidden="true"><use href="#music"/></svg>
+      <span><em>Dança da Fada Açucarada</em><span class="credit-dot"> · </span>Tchaikovsky</span>
+    </footer>
+  </div>
+  <audio id="music-box" src="./assets/danca-da-fada.mp3" preload="none" loop></audio>
+</body>
+</html>
