@@ -42,56 +42,100 @@
     });
   }
 
+  function paperFirework(originX, originY, { x, y, radius, launchAt, rays, phase }) {
+    const burst = document.createElement("span");
+    burst.className = "paper-burst";
+    burst.style.left = originX + x + "px";
+    burst.style.top = originY + y + "px";
+    burst.style.setProperty("--launch-x", -x + "px");
+    burst.style.setProperty("--launch-y", -y + "px");
+    burst.style.setProperty("--launch-turn", Math.atan2(x, -y) + "rad");
+    burst.style.setProperty("--launch-at", launchAt + "ms");
+
+    const comet = document.createElement("span");
+    comet.className = "paper-comet";
+    burst.append(comet);
+
+    for (let i = 0; i < rays; i++) {
+      const angle = phase + i * 2 * Math.PI / rays;
+      const length = radius * (.76 + (i * 3 % 7) * .045);
+      const dx = Math.cos(angle) * length;
+      const dy = Math.sin(angle) * length;
+      const scrap = document.createElement("i");
+      scrap.className = "paper-spark";
+      scrap.style.setProperty("--angle", angle + "rad");
+      scrap.style.setProperty("--length", length + "px");
+      scrap.style.setProperty("--dx", dx + "px");
+      scrap.style.setProperty("--dy", dy + "px");
+      scrap.style.setProperty("--land-x", dx * 1.23 + "px");
+      scrap.style.setProperty("--land-y", dy + radius * .9 + 20 + "px");
+      scrap.style.setProperty("--spin", (i % 2 ? 1 : -1) * (60 + i * 13) + "deg");
+      burst.append(scrap);
+    }
+    return burst;
+  }
+
   function releaseGarden() {
     const bounds = envelope.getBoundingClientRect();
     const originX = bounds.left + bounds.width / 2;
     const originY = bounds.top + bounds.height * .35;
     const reach = Math.min(window.innerWidth * .44, 394);
-    const height = Math.min(Math.max(originY - 35, 85), 255);
+    const height = Math.min(Math.max(originY - 48, 85), 270);
     const group = document.createDocumentFragment();
+    flight.style.setProperty("--start-x", originX + "px");
+    flight.style.setProperty("--start-y", originY + "px");
 
-    function add(kind, trajectory) {
+    function add(kind, trajectory, artwork) {
       const item = document.createElement("span");
       item.className = "traveler " + kind;
-      const { x, y, arc, width, duration, delay, turn, flip = 1, hue = 0 } = trajectory;
+      const { x, y, arc, midX = x * .62, width, duration, delay, turn, flip = 1 } = trajectory;
       const properties = {
-        "--start-x": originX + "px", "--start-y": originY + "px",
-        "--mid-x": x * .62 + "px", "--mid-y": arc + "px",
+        "--mid-x": midX + "px", "--mid-y": arc + "px",
         "--end-x": x + "px", "--end-y": y + "px",
         "--mid-turn": turn / 3 + "deg", "--end-turn": turn + "deg",
         "--size": width + "px", "--duration": duration + "ms",
-        "--delay": delay + "ms", "--facing": flip, "--hue": hue + "deg"
+        "--delay": delay + "ms", "--facing": flip, "--beat": Math.round(duration / 5) + "ms"
       };
       for (const [name, value] of Object.entries(properties)) {
         item.style.setProperty(name, value);
       }
-      if (kind !== "stardust") {
+      if (artwork) {
         const art = document.createElement("img");
         art.alt = "";
-        art.src = kind === "fairy-flight" ? "./assets/fada.webp" : "./assets/cosmos.webp";
+        art.src = artwork;
         item.append(art);
       }
-      item.addEventListener("animationend", () => item.remove(), { once: true });
       group.append(item);
     }
 
-    for (let i = 0; i < 11; i++) {
-      const angle = Math.PI * (.06 + .88 * i / 10);
+    const flowers = ["./assets/cosmos.webp", "./assets/margarida.webp", "./assets/miosotis.webp"];
+    for (let i = 0; i < 24; i++) {
+      const wave = i % 2;
+      const angle = Math.PI * (.04 + .92 * (Math.floor(i / 2) + .4 * wave) / 11.5);
       const side = Math.cos(angle);
       const lift = Math.sin(angle);
       add("flower-flight", {
-        x: side * reach, y: 38 - lift * height * .35, arc: -height * (.28 + lift * .7),
-        width: 22 + (i % 4) * 6, duration: 1800 + (i % 4) * 170, delay: 440 + (i % 3) * 90,
-        turn: side * 76, hue: [0, 300, 20, 270][i % 4]
-      });
+        x: side * reach * (1 - wave * .18), y: 45 - lift * height * .21,
+        arc: -height * (.29 + lift * .62 - wave * .16),
+        width: 22 + (i * 7 % 20), duration: 2010 + (i % 4) * 175,
+        delay: 400 + wave * 295 + (i % 3) * 73, turn: side * (74 + wave * 44)
+      }, flowers[i % flowers.length]);
     }
-    for (const side of [-1, 1]) {
+    const fairies = [
+      { art: "./assets/fada-azul.webp", x: -.98, y: -.64, midX: -.38, peak: -.88, facing: 1 },
+      { art: "./assets/fada.webp",      x:  .96, y: -.78, midX:  .58, peak: -.60, facing: 1 },
+      { art: "./assets/fada-rosa.webp", x: -.62, y: -1.02, midX: -.54, peak: -.59, facing: -1 },
+      { art: "./assets/fada-azul.webp", x:  .54, y: -1.04, midX:  .18, peak: -.83, facing: -1 },
+      { art: "./assets/fada.webp",      x: -.88, y: -.19, midX: -.67, peak: -.50, facing: -1 },
+      { art: "./assets/fada-rosa.webp", x:  .89, y: -.28, midX:  .38, peak: -.51, facing: 1 }
+    ];
+    fairies.forEach((route, i) => {
       add("fairy-flight", {
-        x: side * reach * .96, y: -height * (side < 0 ? .83 : .69), arc: -height * .73,
-        width: Math.min(95, Math.max(54, reach * .25)), duration: 2350,
-        delay: side < 0 ? 490 : 650, turn: side * 15, flip: side
-      });
-    }
+        x: route.x * reach, y: route.y * height, midX: route.midX * reach, arc: route.peak * height,
+        width: Math.min(85, Math.max(49, reach * .27)) * (1 - i % 3 * .12),
+        duration: 2380 + i * 90, delay: 425 + i * 112, turn: route.x * 17, flip: route.facing
+      }, route.art);
+    });
     for (let i = 0; i < 12; i++) {
       const angle = Math.PI * (i + .5) / 12;
       add("stardust", {
@@ -100,6 +144,13 @@
         delay: 510 + (i % 5) * 90, turn: (i % 3 - 1) * 55
       });
     }
+    const radius = Math.min(window.innerWidth * .116, height * .33, 90);
+    const bursts = [
+      { x: -reach * .74, y: -height * .66, radius, launchAt: 320, rays: 15, phase: -.3 },
+      { x:  reach * .73, y: -height * .80, radius: radius * .92, launchAt: 600, rays: 14, phase: .15 },
+      { x: -reach * .04, y: -height * .97, radius: radius * .82, launchAt: 880, rays: 13, phase: -.18 }
+    ];
+    for (const burst of bursts) group.append(paperFirework(originX, originY, burst));
     flight.replaceChildren(group);
   }
 
@@ -122,7 +173,7 @@
       revealLetter();
     } else {
       releaseGarden();
-      revealTimer = window.setTimeout(revealLetter, 1530);
+      revealTimer = window.setTimeout(revealLetter, 2180);
     }
   }
 
@@ -146,6 +197,10 @@
   envelope.addEventListener("click", openLetter);
   openButton.addEventListener("click", openLetter);
   closeButton.addEventListener("click", closeLetter);
+  flight.addEventListener("animationend", (event) => {
+    // Each flight or firework owns its children, including their shorter flutter and trail animations.
+    if (event.target.parentElement === flight && !event.pseudoElement) event.target.remove();
+  });
   document.addEventListener("visibilitychange", syncMusic);
   reducedMotion.addEventListener?.("change", () => {
     if (!reducedMotion.matches) return;

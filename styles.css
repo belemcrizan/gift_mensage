@@ -231,6 +231,20 @@ button:focus-visible { outline: 3px solid #70446b; outline-offset: 5px; }
 .perched-fairy, .pressed-flower { position: absolute; pointer-events: none; object-fit: contain; height: auto; }
 .perched-fairy { width: clamp(5rem, 11vw, 9.7rem); top: 2%; right: -15%; transform: scaleX(-1) rotate(-11deg); filter: drop-shadow(0 .25rem .25rem #60527122); }
 .pressed-flower { width: clamp(4.5rem, 8vw, 7.4rem); bottom: -1.5%; left: -8%; transform: rotate(-23deg); }
+.fairy-blue { top: 17%; left: -16%; right: auto; width: clamp(4rem, 7.6vw, 6.9rem); transform: scaleX(-1) rotate(8deg); --wander: -.47rem; --drift: 5.1s; --phase: -1.7s; }
+.fairy-rose { top: auto; bottom: 3%; right: -13%; width: clamp(3.8rem, 6.5vw, 5.6rem); transform: scaleX(-1) rotate(6deg); --drift: 4.2s; --phase: -2.7s; }
+.paper-daisy { width: clamp(3.3rem, 6vw, 4.6rem); left: -5%; bottom: -.55rem; transform: rotate(13deg); --phase: -1.9s; }
+[data-state="open"] .perched-fairy { animation: fairy-hover var(--drift, 4.6s) ease-in-out var(--phase, 0s) infinite; }
+[data-state="open"] .pressed-flower { transform-origin: 48% 96%; animation: flower-sway 4s ease-in-out var(--phase, 0s) infinite alternate; }
+@keyframes fairy-hover {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  35% { translate: var(--wander, .4rem) -.6rem; rotate: -3deg; }
+  70% { translate: 0 -.84rem; rotate: 2deg; }
+}
+@keyframes flower-sway {
+  from { rotate: -3deg; }
+  to { rotate: 4deg; }
+}
 .return-button { min-height: 2.8rem; padding: .62rem 1.2rem; border-radius: 3rem; border: 1px solid #7080999e; background: #f8f5ebda; color: #31445f; }
 .return-button .icon { width: 1.03rem; height: 1.03rem; }
 .flight { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
@@ -238,14 +252,88 @@ button:focus-visible { outline: 3px solid #70446b; outline-offset: 5px; }
 .traveler > img { display: block; width: 100%; height: auto; transform: scaleX(var(--facing,1)); }
 .fairy-flight, .flower-flight, .stardust { animation: take-flight var(--duration) var(--delay) both; }
 .fairy-flight { z-index: 2; }
-.flower-flight img { filter: hue-rotate(var(--hue, 0deg)); }
+.fairy-flight img { transform-origin: 50% 35%; animation: fairy-bank var(--beat) ease-in-out infinite alternate; }
+.flower-flight img { transform-origin: 50% 70%; animation: petal-turn var(--beat) ease-in-out infinite alternate; }
 .stardust { height: var(--size); background: #ffedb0; clip-path: polygon(50% 0,62% 34%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 34%); }
+@keyframes fairy-bank {
+  from { transform: translateY(.15rem) rotate(-6deg) scaleX(var(--facing)); }
+  to { transform: translateY(-.3rem) rotate(5deg) scaleX(var(--facing)) rotateY(19deg); }
+}
+@keyframes petal-turn {
+  from { transform: rotate(-14deg) rotateY(-13deg); }
+  to { transform: rotate(19deg) rotateY(36deg); }
+}
+
+.paper-burst {
+  position: absolute;
+  z-index: 1;
+  --travel-time: 540ms;
+  --pop-at: calc(var(--launch-at) + var(--travel-time));
+  animation: settle-firework .32s calc(var(--pop-at) + 1.43s) both;
+}
+.paper-comet {
+  position: absolute;
+  width: .78rem;
+  height: 1.25rem;
+  margin: -.62rem 0 0 -.39rem;
+  background: linear-gradient(99deg, #85779f 0 44%, #f7e8cd 46% 53%, #cba2b6 55%);
+  clip-path: polygon(50% 0, 100% 92%, 53% 71%, 9% 100%);
+  animation: launch-paper var(--travel-time) var(--launch-at) cubic-bezier(.21,.57,.34,1) both;
+}
+.paper-spark {
+  position: absolute;
+  --paint: #976d90;
+  --fold: #f1c8d4;
+}
+.paper-spark:nth-of-type(4n + 2) { --paint: #668baf; --fold: #d8e7f3; }
+.paper-spark:nth-of-type(4n + 3) { --paint: #a27d46; --fold: #fff1b6; }
+.paper-spark:nth-of-type(4n) { --paint: #7d73a6; --fold: #e4d9ef; }
+.paper-spark::before, .paper-spark::after { content: ""; position: absolute; left: 0; top: 0; }
+.paper-spark::before {
+  width: var(--length);
+  height: 2.5px;
+  transform-origin: left center;
+  clip-path: polygon(0 52%, 49% 0, 100% 55%, 37% 100%);
+  background: linear-gradient(90deg, transparent 0 6%, var(--paint) 7% 23%, transparent 24% 30%, var(--paint) 31% 70%, transparent 71% 77%, var(--paint) 78%);
+  animation: paper-ray .64s var(--pop-at) both;
+}
+.paper-spark::after {
+  width: .45rem;
+  height: .94rem;
+  margin: -.47rem 0 0 -.22rem;
+  background: linear-gradient(109deg, var(--paint) 0 46%, var(--fold) 49% 74%, var(--paint) 78%);
+  clip-path: polygon(3% 0, 87% 9%, 70% 49%, 100% 94%, 21% 100%, 0 56%);
+  animation: paper-fall 1.68s var(--pop-at) cubic-bezier(.12,.59,.31,1) both;
+}
+.paper-spark:nth-of-type(3n + 2)::after {
+  width: .77rem; height: .77rem; margin: -.38rem;
+  clip-path: polygon(50% 0, 61% 31%, 95% 24%, 74% 53%, 97% 75%, 62% 71%, 50% 100%, 39% 73%, 5% 78%, 27% 52%, 4% 28%, 39% 32%);
+}
+.paper-spark:nth-of-type(3n)::after { clip-path: polygon(50% 0, 100% 41%, 49% 100%, 0 44%); }
+@keyframes launch-paper {
+  0% { opacity: 0; transform: translate(var(--launch-x), var(--launch-y)) rotate(var(--launch-turn)) scale(.4); }
+  18%, 81% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, 0) rotate(var(--launch-turn)) scale(.8); }
+}
+@keyframes paper-ray {
+  0% { opacity: 0; transform: rotate(var(--angle)) scaleX(.07); }
+  20% { opacity: .94; }
+  56% { opacity: .9; transform: rotate(var(--angle)) scaleX(.96); }
+  100% { opacity: 0; transform: rotate(var(--angle)) scaleX(1.08); }
+}
+@keyframes paper-fall {
+  0% { opacity: 0; transform: rotate(var(--angle)) scale(.1); }
+  8%, 75% { opacity: 1; }
+  32% { transform: translate(var(--dx), var(--dy)) rotate(calc(var(--angle) + 90deg)); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translate(var(--land-x), var(--land-y)) rotate(calc(var(--angle) + var(--spin))) rotateY(130deg); }
+}
+@keyframes settle-firework { from { opacity: 1; } to { opacity: 0; } }
 
 [data-state="opening"] .envelope { transform: rotate(-1deg); transition-duration: .52s; cursor: default; }
 [data-state="opening"] .closed-face { opacity: 0; }
 [data-state="opening"] .envelope-lid { animation: lift-flap .9s cubic-bezier(.33,.05,.2,1) both; }
 [data-state="opening"] .letter-slip { animation: lift-paper 1.05s .43s ease-out both; }
-[data-state="opening"] .envelope-stage { animation: tuck-away .48s 1.13s ease-in both; }
+[data-state="opening"] .envelope-stage { animation: tuck-away .48s 1.7s ease-in both; }
 [data-state="opening"] :is(.invitation-copy, .open-button, .twinkles, .little-heart, .seal-hint) { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
 [data-state="open"] .keepsake { animation: read-letter .7s cubic-bezier(.18,.61,.23,1) both; }
 @keyframes lift-flap {
@@ -273,6 +361,9 @@ button:focus-visible { outline: 3px solid #70446b; outline-offset: 5px; }
   .paper { width: min(90%, 37rem); }
   .perched-fairy { top: -2.55rem; right: -1.45rem; width: 5.4rem; }
   .pressed-flower { bottom: -1rem; left: -1rem; width: 4.2rem; }
+  .fairy-blue { top: -3.2rem; left: .3rem; right: auto; width: 3.9rem; }
+  .fairy-rose { top: auto; bottom: -.95rem; left: auto; right: -1rem; width: 3.5rem; }
+  .paper-daisy { left: -.9rem; bottom: -1rem; width: 3.1rem; }
 }
 
 @media (max-width: 540px) {
@@ -300,6 +391,9 @@ button:focus-visible { outline: 3px solid #70446b; outline-offset: 5px; }
   .signature { margin-top: .85rem; }
   .perched-fairy { top: -1.85rem; right: -.55rem; width: 4.9rem; }
   .pressed-flower { left: auto; right: .6rem; bottom: .45rem; width: 3.4rem; transform: rotate(15deg); }
+  .fairy-blue { top: -2.65rem; left: .2rem; right: auto; width: 3.35rem; }
+  .fairy-rose { top: auto; bottom: -1.1rem; left: 47%; right: auto; width: 3rem; }
+  .paper-daisy { right: 2.8rem; bottom: .3rem; width: 2.6rem; transform: rotate(-15deg); }
 }
 @media (max-width: 360px) {
   .masthead { padding-inline: .8rem; }
@@ -309,6 +403,8 @@ button:focus-visible { outline: 3px solid #70446b; outline-offset: 5px; }
 }
 @media (max-width: 540px) and (max-height: 650px) {
   .stage { padding-block: .8rem; }
+  .fairy-lilac { top: -.8rem; width: 4rem; }
+  .fairy-blue { top: -1.25rem; width: 2.7rem; }
   .greeting { font-size: 1.45rem; margin-bottom: .3rem; }
   .invitation h1 { font-size: clamp(3rem, 13vw, 3.8rem); }
   .invitation-copy p { font-size: 1.12rem; }
